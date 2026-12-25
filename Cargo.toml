@@ -3,12 +3,13 @@ members = []
 
 [package]
 name = "laravel-rust-multipay"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT OR Apache-2.0"
 description = "Multi-gateway payments for Laravel for Rust: 62 Iranian (Zarinpal, Zibal, SEP, Mellat, SnappPay, TorobPay, DigiPay) and international (Stripe, PayPal, Mollie, Paddle, Adyen) drivers with atomic idempotency and webhooks"
 repository = "https://github.com/hadikhanian/laravel-rust-multipay"
+homepage = "https://github.com/hadikhanian/laravel-rust-multipay"
 documentation = "https://docs.rs/laravel-rust-multipay"
 readme = "README.md"
 keywords = ["laravel", "payment", "gateway", "multipay", "zarinpal"]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-25
+
+- Set `homepage` metadata in `Cargo.toml`.
+
 ## 0.1.2 — 2026-12-25
 
 - Webhook events now carry the provider's own event id in `WebhookEvent::event_id` across
