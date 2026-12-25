@@ -483,6 +483,16 @@ stand_in.on_error(
 
 The recording belongs to one application and stops when the fake is dropped. `assert_purchased`, `assert_verified`, `assert_settled`, `assert_refunded`, `assert_nothing_called` and `purchases()` cover what ran; `on_purchase`, `on_verify_*` and `on_error` script the answers.
 
+## فارسی (درگاه‌های پرداخت ایرانی و بین‌المللی)
+
+پکیج جامع اتصال به ۶۲ درگاه پرداخت بانکی، خرید اقساطی (BNPL)، کیف پول اعتباری و درگاه‌های بین‌المللی برای Laravel for Rust با پشتیبانی از ریال و تومان، گارد اتمیک هم‌زمانی و تایید وب‌هوک.
+برای راهنمای کامل به [مستندات کامل فارسی](https://github.com/hadikhanian/laravel-rust-multipay/blob/main/README.fa.md) مراجعه کنید.
+
+- **درگاه‌های بانکی و پرداخت‌یار ایران (`iran-ipg` و `soap`)**: زرین پال، زیبال، سپ (سامان)، بلو پی، وندار، به پرداخت ملت، پارسیان، سداد (بانک ملی)، سپهر (بانک صادرات)، پاسارگاد، ایران کیش، آسان پرداخت، پرداخت نوین، جیبیت، پی پینگ، پی استار، آقای پرداخت، بیت پی، فن آوا کارت، امید پی، رایان پی، تومان، سیزپی، یک پی
+- **خرید اقساطی و کیف پول اعتباری (`iran-bnpl`)**: اسنپ پی، ترب پی، دیجی پی، داریک، تارا، وایب، مینی پی، نوپی، ازکی وام
+- **سایر درگاه‌های ایرانی (`iran-legacy` و پیش‌فرض)**: آتی پی، داراکارت، دیجی فای، اعتبارینو، گویا پی، ایران درگاه، نکست پی، پاناپال، پارس پال، پی فا، پولام، رفاه، سپرده، شپا، کارت به کارت (آفلاین)، درگاه تست محلی
+- **درگاه‌های بین‌المللی و رمزارز (`international`)**: استرایپ، پی پال، مالی، پدل، ادین، نوپیمنتز (کریپتو)، زندیت، لمون اسکوییزی، پی تبز، تپ، اسکوئر، ریزورپی
+
 ## Compatibility
 
 Built for `laravel-rust` 0.5, with Rust 1.99 and edition 2024. The crate is `#![forbid(unsafe_code)]` and `#![warn(missing_docs)]`. The shared HTTP client follows no redirect and never retries, so an operation that moves money is sent exactly once per call. Architecture and crypto notes live in [`docs/adr`](https://github.com/hadikhanian/laravel-rust-multipay/tree/main/docs/adr).
