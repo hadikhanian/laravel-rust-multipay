@@ -1,0 +1,69 @@
+[workspace]
+members = []
+
+[package]
+name = "laravel-rust-multipay"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+description = "Multi-gateway payments for Laravel for Rust: 62 Iranian (Zarinpal, Zibal, SEP, Mellat, SnappPay, TorobPay, DigiPay) and international (Stripe, PayPal, Mollie, Paddle, Adyen) drivers with atomic idempotency and webhooks"
+repository = "https://github.com/hadikhanian/laravel-rust-multipay"
+documentation = "https://docs.rs/laravel-rust-multipay"
+readme = "README.md"
+keywords = ["laravel", "payment", "gateway", "multipay", "zarinpal"]
+categories = ["web-programming", "api-bindings"]
+include = [
+    "src/**",
+    "tests/**",
+    "Cargo.toml",
+    "README.md",
+    "README.fa.md",
+    "CHANGELOG.md",
+    "LICENSE-*",
+]
+
+[lib]
+name = "laravel_multipay"
+path = "src/lib.rs"
+
+[features]
+default = ["all"]
+all = ["iran-ipg", "iran-bnpl", "iran-legacy", "soap", "international"]
+iran-ipg = []
+iran-bnpl = []
+iran-legacy = []
+soap = ["dep:roxmltree"]
+international = []
+
+[dependencies]
+laravel-rust = { version = "0.5", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+uuid = { version = "1", features = ["v4"] }
+sha1 = "0.11"
+sha2 = "0.11"
+hmac = "0.13"
+subtle = "2.6"
+base64 = "0.22"
+hex = "0.4"
+zeroize = { version = "1", features = ["derive"] }
+getrandom = "0.4"
+url = "2"
+percent-encoding = "2"
+serde_urlencoded = "0.7"
+aes = "0.9"
+cbc = "0.2"
+des = "0.9"
+ecb = "0.2"
+num-bigint = "0.4"
+num-integer = "0.1"
+roxmltree = { version = "0.21", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[package.metadata.docs.rs]
+all-features = true

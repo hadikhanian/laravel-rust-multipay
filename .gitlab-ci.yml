@@ -1,0 +1,56 @@
+workflow:
+    rules:
+        - if: $CI_PIPELINE_SOURCE == "push"
+        - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+        - if: $CI_PIPELINE_SOURCE == "schedule"
+        - if: $CI_PIPELINE_SOURCE == "web"
+
+stages:
+    - quality
+    - security
+
+variables:
+    CARGO_TERM_COLOR: always
+
+default:
+    # The current shared runner uses the shell executor, so it must provide Rust
+    # and a C toolchain for the gitlab-runner user.
+    tags:
+        - deploy
+    interruptible: true
+    before_script:
+        - source "$HOME/.cargo/env"
+
+quality:
+    stage: quality
+    script:
+        - cargo fmt --all --check
+        - cargo clippy --all-targets --all-features -- -D warnings
+        - cargo test --all-features
+        - cargo test --no-default-features
+        - RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
+
+security:
+    stage: security
+    retry:
+        max: 2
+        when: script_failure
+    script:
+        - cargo generate-lockfile
+        - |
+            set -e
+            for tool in cargo-audit cargo-deny; do
+              if ! command -v "$tool" >/dev/null 2>&1; then
+                installed=0
+                for attempt in 1 2 3; do
+                  if cargo install "$tool" --locked; then
+                    installed=1
+                    break
+                  fi
+                  sleep 10
+                done
+                test "$installed" = 1
+              fi
+            done
+        - cargo audit
+        - cargo deny check
