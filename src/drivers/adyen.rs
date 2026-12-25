@@ -456,9 +456,18 @@ impl Driver for Adyen {
             let original = support::text_of(item, &["originalReference"])
                 .filter(|reference| !reference.is_empty())
                 .map(|reference| reference.into_owned());
+            let event_id = match (
+                support::trimmed_of(item, &["pspReference"]),
+                support::trimmed(&event_code),
+            ) {
+                (Some(psp), Some(code)) => Some(format!("{psp}:{code}")),
+                (Some(psp), None) => Some(psp),
+                (None, Some(code)) => Some(code),
+                (None, None) => None,
+            };
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id,
                 transaction_id: original.or_else(|| {
                     support::text_of(item, &["pspReference"])
                         .filter(|reference| !reference.is_empty())
@@ -975,6 +984,10 @@ mod tests {
                 let body = sign(&notification(code, success), HMAC);
                 let event = driver.verify_webhook(&webhook(&body)).await.unwrap();
 
+                assert_eq!(
+                    event.event_id.as_deref(),
+                    Some(format!("881500000000001:{code}").as_str())
+                );
                 assert_eq!(event.event_type, code);
                 assert_eq!(event.transaction_id.as_deref(), Some("881500000000001"));
                 assert_eq!(event.status, expected, "{code} {success}");

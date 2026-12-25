@@ -392,7 +392,7 @@ impl Driver for Paddle {
                 .into_owned();
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id: support::trimmed_of(&payload, &["event_id"]),
                 transaction_id: support::text_of(data, &["transaction_id", "id"])
                     .filter(|id| !id.is_empty())
                     .map(String::from),
@@ -959,12 +959,13 @@ mod tests {
     async fn a_signed_webhook_is_read_and_an_unsigned_one_refused() {
         with_env(vars(""), || async {
             let driver = driver();
-            let body = r#"{"event_type":"transaction.completed","data":{"id":"txn_01hvcc93znj3mpqt1tenkjb04y","status":"completed","totals":{"total":"12.50"}}}"#;
+            let body = r#"{"event_id":"evt_1","event_type":"transaction.completed","data":{"id":"txn_01hvcc93znj3mpqt1tenkjb04y","status":"completed","totals":{"total":"12.50"}}}"#;
             let event = driver
                 .verify_webhook(&webhook(body, Some(signed(body, now(), SECRET))))
                 .await
                 .unwrap();
 
+            assert_eq!(event.event_id.as_deref(), Some("evt_1"));
             assert_eq!(event.event_type, "transaction.completed");
             assert_eq!(event.transaction_id.as_deref(), Some("txn_01hvcc93znj3mpqt1tenkjb04y"));
             assert_eq!(event.status, PaymentStatus::Paid);

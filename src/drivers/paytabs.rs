@@ -413,9 +413,21 @@ impl Driver for Paytabs {
                 .and_then(|result| support::text_of(result, &["response_status"]))
                 .unwrap_or_default()
                 .into_owned();
+            let event_id = match (
+                support::trimmed_of(&payload, &["tran_ref", "tranRef"]),
+                support::trimmed(&state),
+            ) {
+                (Some(reference), Some(status)) => {
+                    Some(match support::trimmed_of(&payload, &["tran_type"]) {
+                        Some(kind) => format!("{reference}:{kind}:{status}"),
+                        None => format!("{reference}:{status}"),
+                    })
+                }
+                _ => None,
+            };
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id,
                 transaction_id: support::text_of(&payload, &["tran_ref", "tranRef"])
                     .filter(|id| !id.is_empty())
                     .map(String::from),
@@ -831,6 +843,7 @@ mod tests {
                 .await
                 .unwrap();
 
+            assert_eq!(event.event_id.as_deref(), Some("TST20240102030405:A"));
             assert_eq!(event.event_type, "A");
             assert_eq!(event.transaction_id.as_deref(), Some("TST20240102030405"));
             assert_eq!(event.status, PaymentStatus::Paid);

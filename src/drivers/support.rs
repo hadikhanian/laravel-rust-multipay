@@ -105,6 +105,20 @@ pub fn text_of<'a>(object: &'a Value, names: &[&str]) -> Option<Cow<'a, str>> {
     field(object, names).and_then(text)
 }
 
+/// Trimmed text of a field of a JSON object, when anything is left.
+#[must_use]
+pub fn trimmed_of(object: &Value, names: &[&str]) -> Option<String> {
+    text_of(object, names).and_then(|text| trimmed(&text))
+}
+
+/// Text trimmed of surrounding whitespace, when anything is left.
+#[must_use]
+pub fn trimmed(text: &str) -> Option<String> {
+    let text = text.trim();
+
+    (!text.is_empty()).then(|| text.to_owned())
+}
+
 /// An integer field of a JSON object, by the first of these names the object has.
 #[must_use]
 pub fn integer_of(object: &Value, names: &[&str]) -> Option<i64> {

@@ -353,9 +353,16 @@ impl Driver for NowPayments {
             let state = support::text_of(&payload, &["payment_status"])
                 .unwrap_or_default()
                 .into_owned();
+            let event_id = match (
+                support::trimmed_of(&payload, &["payment_id"]),
+                support::trimmed(&state),
+            ) {
+                (Some(id), Some(status)) => Some(format!("{id}:{status}")),
+                _ => None,
+            };
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id,
                 // The application saved the order id as the payment's id; a payment id alone
                 // can't be matched with a saved payment.
                 transaction_id: support::text_of(&payload, &["order_id"])
@@ -833,6 +840,7 @@ mod tests {
                 .await
                 .unwrap();
 
+            assert_eq!(event.event_id.as_deref(), Some("3824503377:finished"));
             assert_eq!(event.event_type, "finished");
             assert_eq!(event.transaction_id.as_deref(), Some("order-1"));
             assert_eq!(event.status, PaymentStatus::Paid);

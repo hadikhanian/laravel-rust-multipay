@@ -353,9 +353,24 @@ impl Driver for LemonSqueezy {
                         .filter(|id| !id.is_empty())
                         .map(String::from)
                 });
+            let event_id = callback
+                .header("x-event-id")
+                .and_then(support::trimmed)
+                .or_else(|| {
+                    support::field(&payload, &["meta"])
+                        .and_then(|meta| support::trimmed_of(meta, &["webhook_id"]))
+                })
+                .or_else(|| {
+                    let id = support::trimmed_of(event, &["id"])?;
+                    let name = support::trimmed(&event_name)?;
+                    let updated_at = support::text_of(attributes, &["updated_at", "created_at"])
+                        .map(|value| value.trim().to_owned())
+                        .unwrap_or_default();
+                    Some(format!("{id}:{name}:{updated_at}"))
+                });
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id,
                 transaction_id: order_id,
                 status: event_status(&event_name, &state),
                 event_type: event_name,
@@ -726,14 +741,18 @@ mod tests {
     async fn a_signed_webhook_reports_its_event_and_its_order() {
         with_env(vars(""), || async {
             let driver = driver();
+            let now = now_text();
             let body = format!(
-                r#"{{"meta":{{"event_name":"order_created","custom_data":{{"order_id":"order-1"}}}},"data":{{"type":"orders","id":"ord_1","attributes":{{"status":"paid","total":1250,"currency":"USD","created_at":"{}"}}}}}}"#,
-                now_text()
+                r#"{{"meta":{{"event_name":"order_created","custom_data":{{"order_id":"order-1"}}}},"data":{{"type":"orders","id":"ord_1","attributes":{{"status":"paid","total":1250,"currency":"USD","created_at":"{now}","updated_at":"{now}"}}}}}}"#
             );
             let event = Driver::verify_webhook(&driver, &webhook(&body, Some(signed(&body, "whsec-1"))))
                 .await
                 .unwrap();
 
+            assert_eq!(
+                event.event_id,
+                Some(format!("ord_1:order_created:{now}"))
+            );
             assert_eq!(event.event_type, "order_created");
             assert_eq!(event.transaction_id.as_deref(), Some("order-1"));
             assert_eq!(event.status, PaymentStatus::Paid);

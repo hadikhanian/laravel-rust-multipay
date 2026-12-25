@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 — 2026-12-25
+
+- Webhook events now carry the provider's own event id in `WebhookEvent::event_id` across
+  Stripe, Paddle, Square, Razorpay, Adyen, Lemon Squeezy, Xendit, Tap, PayTabs and NOWPayments,
+  so replay deduplication is unaffected by JSON formatting or whitespace.
+- The Persian gateway summary in `README.md` now lists سپ (سامان الکترونیک) and سامان (SOAP)
+  separately.
+
 ## 0.1.1 — 2026-12-25
 
 - Added a concise Persian gateway summary to `README.md` for crates.io Persian search discoverability.

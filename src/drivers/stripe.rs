@@ -522,7 +522,7 @@ impl Driver for Stripe {
             };
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id: support::trimmed_of(&payload, &["id"]),
                 transaction_id: support::text_of(object, &["id"])
                     .filter(|id| !id.is_empty())
                     .map(|id| id.into_owned()),
@@ -1041,6 +1041,7 @@ mod tests {
             .await
             .unwrap();
 
+            assert_eq!(event.event_id.as_deref(), Some("evt_1"));
             assert_eq!(event.event_type, "checkout.session.completed");
             assert_eq!(event.transaction_id.as_deref(), Some("cs_1"));
             assert_eq!(event.status, PaymentStatus::Paid);

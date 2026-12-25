@@ -392,9 +392,14 @@ impl Driver for Tap {
             let state = support::text_of(&payload, &["status"])
                 .unwrap_or_default()
                 .into_owned();
+            let event_id = support::trimmed_of(&payload, &["event_id"]).or_else(|| {
+                let id = support::trimmed_of(&payload, &["id"])?;
+                let status = support::trimmed(&state)?;
+                Some(format!("{id}:{status}"))
+            });
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id,
                 transaction_id: support::text_of(&payload, &["charge_id", "id"])
                     .filter(|id| !id.is_empty())
                     .map(String::from),
@@ -810,6 +815,7 @@ mod tests {
                 .await
                 .unwrap();
 
+            assert_eq!(event.event_id.as_deref(), Some("chg_1:CAPTURED"));
             assert_eq!(event.event_type, "CAPTURED");
             assert_eq!(event.transaction_id.as_deref(), Some("chg_1"));
             assert_eq!(event.status, PaymentStatus::Paid);

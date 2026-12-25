@@ -520,9 +520,13 @@ impl Driver for Razorpay {
                             .and_then(|entity| support::field(entity, &["entity"]))
                     })
             });
+            let event_id = callback
+                .header("x-razorpay-event-id")
+                .and_then(support::trimmed)
+                .or_else(|| support::trimmed_of(&payload, &["event_id", "id"]));
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id,
                 transaction_id: subject
                     .and_then(|subject| support::text_of(subject, &["order_id", "id"]))
                     .filter(|id| !id.is_empty())
@@ -993,6 +997,7 @@ mod tests {
             let driver = driver();
             let body = json!({
                 "entity": "event",
+                "id": "evt_1",
                 "event": "payment.captured",
                 "created_at": now_text().parse::<u64>().unwrap(),
                 "payload": { "payment": { "entity": {
@@ -1005,9 +1010,22 @@ mod tests {
                 .await
                 .unwrap();
 
+            assert_eq!(event.event_id.as_deref(), Some("evt_1"));
             assert_eq!(event.event_type, "payment.captured");
             assert_eq!(event.transaction_id.as_deref(), Some("order_1"));
             assert_eq!(event.status, PaymentStatus::Paid);
+
+            let raw = serde_json::to_vec(&body).unwrap();
+            let callback = Callback::from_json(&body)
+                .unwrap()
+                .with_raw_body(raw)
+                .with_headers([
+                    ("X-Razorpay-Signature".to_owned(), signed(&body, "whsec-1")),
+                    ("X-Razorpay-Event-Id".to_owned(), "evt_header".to_owned()),
+                ]);
+            let event = driver.verify_webhook(&callback).await.unwrap();
+
+            assert_eq!(event.event_id.as_deref(), Some("evt_header"));
 
             let refund = json!({
                 "event": "refund.processed",

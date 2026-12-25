@@ -467,7 +467,7 @@ impl Driver for Square {
                 .unwrap_or(data_object);
 
             Ok(WebhookEvent {
-                event_id: None,
+                event_id: support::trimmed_of(&payload, &["event_id"]),
                 transaction_id: support::text_of(subject, &["order_id", "id"])
                     .filter(|id| !id.is_empty())
                     .map(String::from)
@@ -939,6 +939,7 @@ mod tests {
                 .await
                 .unwrap();
 
+            assert_eq!(event.event_id.as_deref(), Some("evt_1"));
             assert_eq!(event.event_type, "payment.updated");
             assert_eq!(event.transaction_id.as_deref(), Some("ord_1"));
             assert_eq!(event.status, PaymentStatus::Paid);

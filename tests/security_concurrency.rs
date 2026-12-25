@@ -548,3 +548,49 @@ async fn empty_transaction_id_rejected_at_verify_boundary() {
     })
     .await;
 }
+
+#[cfg(feature = "international")]
+#[tokio::test]
+async fn stripe_webhook_replayed_with_different_whitespace_is_refused() {
+    with_app(|| async {
+        let payment = multipay::with_json_config(
+            r#"{"gateway":"stripe","gateways":{"stripe":{"secret_key":"sk_test_1","webhook_secret":"whsec_replay"}}}"#,
+        )
+        .unwrap();
+        let time = i64::try_from(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_secs(),
+        )
+        .unwrap();
+        let signed = |body: &str| {
+            let digest = laravel_multipay::crypto::hmac_sha256(
+                b"whsec_replay",
+                format!("{time}.{body}").as_bytes(),
+            )
+            .unwrap();
+
+            Callback::new()
+                .with_headers([(
+                    "Stripe-Signature".to_owned(),
+                    format!("t={time},v1={}", hex::encode(digest)),
+                )])
+                .with_raw_body(body.as_bytes().to_vec())
+        };
+        let first_body = r#"{"id":"evt_replay_test","type":"payment_intent.succeeded","data":{"object":{"id":"pi_1"}}}"#;
+        let replay_body = "{\n  \"type\": \"payment_intent.succeeded\",\n  \"id\": \"evt_replay_test\",\n  \"data\": {\n    \"object\": { \"id\": \"pi_1\" }\n  }\n}";
+
+        let event = payment.verify_webhook(signed(first_body)).await.unwrap();
+        assert_eq!(event.event_id.as_deref(), Some("evt_replay_test"));
+
+        let error = payment
+            .verify_webhook(signed(replay_body))
+            .await
+            .unwrap_err();
+
+        assert_eq!(error.kind(), ErrorKind::DuplicateWebhook);
+        assert!(error.is_duplicate_webhook());
+    })
+    .await;
+}
