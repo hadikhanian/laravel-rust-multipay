@@ -112,9 +112,23 @@ impl TokenStore for LaravelCacheTokenStore {
             match existing {
                 Some(existing) if existing == *token => Ok(()),
                 Some(_) => Err(conflict(Stage::Purchase)),
-                None => laravel::cache::put(&key, token, ttl)
-                    .await
-                    .map_err(|_| storage(Stage::Purchase)),
+                None => {
+                    if laravel::cache::add(&key, token, ttl)
+                        .await
+                        .map_err(|_| storage(Stage::Purchase))?
+                    {
+                        return Ok(());
+                    }
+
+                    let existing: Option<PaymentToken> = laravel::cache::get(&key)
+                        .await
+                        .map_err(|_| storage(Stage::Purchase))?;
+
+                    match existing {
+                        Some(existing) if existing == *token => Ok(()),
+                        _ => Err(conflict(Stage::Purchase)),
+                    }
+                }
             }
         })
     }
@@ -138,6 +152,11 @@ impl TokenStore for LaravelCacheTokenStore {
             let token = laravel::cache::get::<PaymentToken>(&key)
                 .await
                 .map_err(|_| storage(Stage::Callback))?;
+
+            if token.is_none() {
+                let _ = laravel::cache::forget(&claim).await;
+                return Ok(None);
+            }
 
             laravel::cache::forget(&key)
                 .await
@@ -324,6 +343,25 @@ mod tests {
                     Some(token("1")),
                     "the first invoice stays kept"
                 );
+            },
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn a_take_before_a_put_does_not_claim_the_token() {
+        crate::drivers::testing::with_env(
+            vec![("CACHE_STORE", "memory"), ("BCRYPT_ROUNDS", "4")],
+            || async {
+                let store = LaravelCacheTokenStore;
+
+                assert_eq!(store.take("local", "1").await.unwrap(), None);
+
+                store
+                    .put(&token("1"), Duration::from_secs(600))
+                    .await
+                    .unwrap();
+                assert_eq!(store.take("local", "1").await.unwrap(), Some(token("1")));
             },
         )
         .await;

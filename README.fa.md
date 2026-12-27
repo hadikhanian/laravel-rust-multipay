@@ -469,7 +469,7 @@ stand_in.on_error(
 
 ## سازگاری
 
-ساخته‌شده برای `laravel-rust` 0.5، با Rust 1.99 و edition 2024. این crate برای `#![forbid(unsafe_code)]` و `#![warn(missing_docs)]` تنظیم شده است. کلاینت HTTP مشترک هیچ ریدایرکتی را دنبال نمی‌کند و هرگز دوباره تلاش نمی‌کند، پس عملیاتی که پول را جابه‌جا می‌کند در هر فراخوانی دقیقاً یک بار فرستاده می‌شود. یادداشت‌های معماری و رمزنگاری در [`docs/adr`](https://github.com/hadikhanian/laravel-rust-multipay/tree/main/docs/adr) است.
+ساخته‌شده برای `laravel-rust`، با Rust 1.99 و edition 2024. این crate برای `#![forbid(unsafe_code)]` و `#![warn(missing_docs)]` تنظیم شده است. کلاینت HTTP مشترک هیچ ریدایرکتی را دنبال نمی‌کند و هرگز دوباره تلاش نمی‌کند، پس عملیاتی که پول را جابه‌جا می‌کند در هر فراخوانی دقیقاً یک بار فرستاده می‌شود. یادداشت‌های معماری و رمزنگاری در [`docs/adr`](https://github.com/hadikhanian/laravel-rust-multipay/tree/main/docs/adr) است.
 
 ## مجوز
 

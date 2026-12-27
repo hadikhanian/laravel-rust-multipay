@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-27
+
+- Upgraded to `laravel-rust` 0.7.
+- Hardened `LaravelCacheTokenStore`: `put` re-inserts an expired token with an atomic `add` and
+  reports a conflict when a concurrent caller inserted a different invoice, and `take` releases
+  its claim when the token is missing so a premature callback cannot block a later `put`.
+
 ## 0.1.3 — 2026-12-25
 
 - Set `homepage` metadata in `Cargo.toml`.

@@ -495,7 +495,7 @@ The recording belongs to one application and stops when the fake is dropped. `as
 
 ## Compatibility
 
-Built for `laravel-rust` 0.5, with Rust 1.99 and edition 2024. The crate is `#![forbid(unsafe_code)]` and `#![warn(missing_docs)]`. The shared HTTP client follows no redirect and never retries, so an operation that moves money is sent exactly once per call. Architecture and crypto notes live in [`docs/adr`](https://github.com/hadikhanian/laravel-rust-multipay/tree/main/docs/adr).
+Built for `laravel-rust`, with Rust 1.99 and edition 2024. The crate is `#![forbid(unsafe_code)]` and `#![warn(missing_docs)]`. The shared HTTP client follows no redirect and never retries, so an operation that moves money is sent exactly once per call. Architecture and crypto notes live in [`docs/adr`](https://github.com/hadikhanian/laravel-rust-multipay/tree/main/docs/adr).
 
 ## License
 
